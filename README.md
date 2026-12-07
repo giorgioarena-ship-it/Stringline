@@ -34,6 +34,7 @@ npm start            # http://localhost:3000
 | `npm start` | Starts the app on port 3000 (set `PORT` to change). Creates and seeds `data/stringline.db` on first run. |
 | `npm run reset` | Deletes the database and starts again from the seeded demo data. Use this before a demo. |
 | `npm test` | Runs the 29 automated tests (Node's built-in test runner; no extra installs). |
+| `npm run test:browser` | Runs the browser test of the demo walkthrough in Chromium (see section 5). |
 
 To try it on a phone, open `http://<your-computer's-IP>:3000` on the same Wi-Fi.
 
@@ -137,6 +138,7 @@ Stringline/
 ├── public/                        style.css, theme.js (light/dark mode), estimate-form.js (layout editor in the browser)
 ├── test/                          automated tests (estimating, readiness, end-to-end scenario)
 ├── test-support/fixtures.js       shared test data
+├── e2e/browser-demo.js            browser test of the demo walkthrough (Playwright + Chromium)
 └── data/stringline.db             created on first run (safe to delete)
 ```
 
@@ -205,3 +207,19 @@ are *Should* or *Could* items in the requirements, or they are outside the core 
   and role permissions.
 - `test/scenario.test.js`: S-01 to S-14 run the whole core scenario over HTTP against a real
   SQLite database, plus the decline and revision paths and the demo reset.
+
+### Browser test
+
+`e2e/browser-demo.js` uses [Playwright](https://playwright.dev) to drive a real Chromium browser
+through the demo walkthrough in section 2: estimator, customer (on a phone-sized screen), office
+manager and lead hand. Its 34 numbered checks read what each page shows, try every refusal (the
+readiness gate, a Sunday, an expired locate, a double-booked crew, other roles' pages) and check
+that there are no JavaScript errors. It starts its own copy of the app with an in-memory database
+and a fixed date, so it leaves your data alone and gives the same result on any day.
+
+```bash
+npx playwright install chromium   # first time only: downloads the browser
+npm run test:browser
+```
+
+It takes about 30 seconds and is kept out of `npm test` so the main suite stays fast.

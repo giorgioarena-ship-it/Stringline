@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "reset": "node src/server.js --reset",
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node --test e2e/browser-demo.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
@@ -16,5 +17,8 @@
   "engines": {
     "node": ">=18"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
 }
