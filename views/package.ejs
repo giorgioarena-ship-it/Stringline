@@ -37,7 +37,7 @@
         <div class="closeout-row">
           <div class="grow"><strong><%= l.materialName %></strong><div class="muted small">Ordered <%= l.purchaseQty %> <%= l.unit %></div></div>
           <label>Short<input name="usage[m<%= l.materialId %>][short]" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-          <label>Left over<input name="usage[m<%= l.materialId %>][leftover]" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+          <label>Left over<input name="usage[m<%= l.materialId %>][leftover]" type="number" min="0" max="<%= l.purchaseQty %>" step="1" inputmode="numeric" value="0"></label>
         </div>
       <% }) %>
       <button class="btn">Record close-out</button>

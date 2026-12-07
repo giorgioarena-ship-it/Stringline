@@ -133,6 +133,8 @@ test('T-22 FR-31: close-out records short and leftover per takeoff line', () => 
   const job = acceptedJob(false);
   clear(job);
   job.scheduleInstall(new Crew({ id: 1, name: 'Crew A' }), '2026-12-14', calendar, TODAY);
+  assert.throws(() => job.closeOut({ 1: { leftover: 99 } }, 'Luca Moretti', 'now'), /cannot be more than was ordered/);
+  assert.equal(job.status, 'Scheduled'); // a rejected close-out changes nothing
   const recs = job.closeOut({ 1: { short: 0, leftover: 1 }, 6: { short: 2, leftover: 0 } }, 'Luca Moretti', '2026-12-14T22:00:00Z');
   assert.equal(job.status, 'Completed');
   assert.deepEqual(recs.map((r) => r.usedQty), [5, 15]);

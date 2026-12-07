@@ -93,6 +93,9 @@ class Job {
       if (shortQty > 0 && leftoverQty > 0) {
         throw new DomainError(`${line.materialName} cannot be both short and left over.`);
       }
+      if (leftoverQty > line.purchaseQty) {
+        throw new DomainError(`${line.materialName}: left over (${leftoverQty}) cannot be more than was ordered (${line.purchaseQty}).`);
+      }
       return {
         materialId: line.materialId,
         materialName: line.materialName,

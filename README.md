@@ -12,6 +12,9 @@ the core scenario from the activity diagram, start to finish:
 
 It is a responsive web application (C-01) built with Node.js, Express, EJS templates and SQLite.
 
+**Live demo:** https://stringline-ecwl.onrender.com (free hosting: the first visit after a quiet
+spell can take about a minute to load).
+
 ---
 
 ## 1. Setup and run
@@ -20,7 +23,8 @@ It is a responsive web application (C-01) built with Node.js, Express, EJS templ
 SQLite is a single file that is created automatically.
 
 ```bash
-cd stringline
+git clone https://github.com/giorgioarena-ship-it/Stringline.git
+cd Stringline
 npm install          # installs express, ejs, better-sqlite3
 npm start            # http://localhost:3000
 ```
@@ -93,7 +97,7 @@ Things worth showing:
 The code follows a layered design (boundary → control → entity → persistence). Each file is named after its design class.
 
 ```
-stringline/
+Stringline/
 ├── package.json
 ├── README.md
 ├── src/
