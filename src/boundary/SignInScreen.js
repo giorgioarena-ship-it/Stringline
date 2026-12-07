@@ -3,7 +3,7 @@
 
 const HOME = { Estimator: '/estimates', OfficeManager: '/jobs', LeadHand: '/my-jobs' };
 
-module.exports = (app, { services, requires }) => {
+module.exports = (app, { services, requires, resetDemo }) => {
   const { auth, repos, email } = services;
 
   app.get('/', (req, res) => {
@@ -22,6 +22,14 @@ module.exports = (app, { services, requires }) => {
     if (req.session) auth.signOut(req.session.sid);
     res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0');
     res.redirect('/');
+  });
+
+  // Demo helper: put the data back to the seeded demo state and sign everyone out.
+  app.post('/demo/reset', (req, res) => {
+    resetDemo();
+    auth.signOutAll();
+    res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0');
+    res.redirect('/?ok=' + encodeURIComponent('Demo data reset. Every estimate, quote, job and email was cleared.'));
   });
 
   // Demo helper: every simulated email the system has "sent".

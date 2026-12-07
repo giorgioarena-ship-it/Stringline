@@ -44,6 +44,10 @@ class AuthService {
     return s;
   }
 
+  signOutAll() {
+    this.sessions.clear();
+  }
+
   signOut(sid) {
     this.sessions.delete(sid);
   }

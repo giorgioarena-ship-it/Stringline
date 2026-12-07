@@ -167,3 +167,36 @@ test('S-13 FR-16/FR-19: decline path and superseded revision', async (t) => {
   assert.equal(db.prepare('SELECT status FROM quote_versions WHERE token = ?').get(rows[1].token).status, 'Declined');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 0);
 });
+
+test('S-14 demo reset: clears every estimate, quote, job and email and keeps the seeded data', async (t) => {
+  const { server, base, db } = await startServer();
+  t.after(() => server.close());
+  const estimator = client(base);
+  const customer = client(base);
+  await estimator.post('/signin', { staffId: '1' });
+  const count = (table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+  const seeded = { staff: count('staff'), crews: count('crews'), materials: count('materials'), styles: count('styles') };
+
+  // Create an accepted quote, so there is a job, emails and history to clear.
+  const elements = [{ kind: 'Fence', styleId: '2', endPosts: '2', cornerPosts: '0', runs: [{ lengthFt: '30', lengthIn: '0', gates: '' }] }];
+  const created = await estimator.post('/estimates', { customerName: 'Lee Wong', customerEmail: 'lee@example.com', siteAddress: '9 Oak Ave', elementsJson: JSON.stringify(elements) });
+  await estimator.post(created.location + '/send', {});
+  const token = db.prepare('SELECT token FROM quote_versions').get().token;
+  await customer.post(`/q/${token}/accept`, { typedName: 'Lee Wong' });
+  assert.equal(count('jobs'), 1);
+  assert.ok(count('outbox') > 0 && count('audit_log') > 0);
+
+  const reset = await estimator.post('/demo/reset', {});
+  assert.equal(reset.status, 302);
+  assert.match(reset.location, /^\/\?ok=Demo%20data%20reset/);
+  for (const table of ['estimates', 'quotes', 'quote_versions', 'jobs', 'readiness_items', 'supplier_orders', 'outbox', 'audit_log', 'customers']) {
+    assert.equal(count(table), 0, table + ' should be empty');
+  }
+  assert.deepEqual({ staff: count('staff'), crews: count('crews'), materials: count('materials'), styles: count('styles') }, seeded);
+
+  // Everyone is signed out, and numbering starts again at E-0001.
+  assert.equal((await estimator.get('/estimates')).status, 302);
+  await estimator.post('/signin', { staffId: '1' });
+  const again = await estimator.post('/estimates', { customerName: 'Ann Bay', customerEmail: 'ann@example.com', siteAddress: '1 Elm', elementsJson: JSON.stringify(elements) });
+  assert.equal(again.location, '/estimates/1');
+});

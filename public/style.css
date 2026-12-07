@@ -198,8 +198,8 @@ main.page { flex: 1; padding-top: 1.75rem; padding-bottom: 2rem; }
 
 /* ---- Landing / sign-in hero ---- */
 .full-bleed { width: 100vw; margin-left: calc(50% - 50vw); }
-main.page > .hero:first-child,
-main.page > .notice + .hero { margin-top: -1.75rem; }
+main.page > .hero:first-child { margin-top: -1.75rem; }
+main.page > .notice + .hero { margin-top: -0.25rem; padding-top: 2.5rem; border-top: 1px solid var(--border); }
 .hero { padding: 3.5rem 0; background: linear-gradient(180deg, var(--bg-alt), var(--bg)); }
 .hero-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; }
 @media (min-width: 880px) { .hero-grid { grid-template-columns: 1.1fr 0.9fr; gap: 3rem; } }
@@ -459,3 +459,10 @@ table { width: 100%; border-collapse: collapse; }
   body { background: #fff; color: #000; }
   .card { border: 0; padding: 0; box-shadow: none; break-inside: avoid; }
 }
+
+/* ---- Reset demo data ---- */
+.reset-form { display: inline; margin: 0; }
+.reset-link { font-size: 0.9rem; }
+.site-footer .reset-link { color: #f1efe9; text-decoration: underline; font-size: 0.9rem; }
+.signin-reset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding-top: 0.85rem; margin-top: 0.5rem; border-top: 1px solid var(--border); }
+.signin-reset .reset-link { color: var(--err); }

@@ -27,6 +27,12 @@
         <% }) %>
       </form>
       <p class="muted small">Customers never sign in: they open the quote from the emailed link (see <a href="/outbox">Outbox</a>).</p>
+      <div class="signin-reset">
+        <span class="muted small">Starting a fresh demo?</span>
+        <form method="post" action="/demo/reset" class="reset-form" onsubmit="return confirm('Reset the demo? This deletes every estimate, quote, job and email and signs everyone out.')">
+          <button class="link reset-link">Reset demo data</button>
+        </form>
+      </div>
     </div>
   </div>
 </section>

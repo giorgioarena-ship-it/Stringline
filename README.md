@@ -33,7 +33,7 @@ npm start            # http://localhost:3000
 | --- | --- |
 | `npm start` | Starts the app on port 3000 (set `PORT` to change). Creates and seeds `data/stringline.db` on first run. |
 | `npm run reset` | Deletes the database and starts again from the seeded demo data. Use this before a demo. |
-| `npm test` | Runs the 28 automated tests (Node's built-in test runner; no extra installs). |
+| `npm test` | Runs the 29 automated tests (Node's built-in test runner; no extra installs). |
 
 To try it on a phone, open `http://<your-computer's-IP>:3000` on the same Wi-Fi.
 
@@ -49,8 +49,8 @@ The repo includes `render.yaml`, so Render can deploy it straight from GitHub:
 Notes on the free plan:
 - The site sleeps after about 15 minutes with no visitors. The first visit after that takes
   about a minute to wake it. **Open the link a minute before you present.**
-- The database is reset to the seeded demo data on every restart or redeploy. That suits a
-  demo, but anything entered earlier will be gone.
+- Data you enter stays until you click **Reset demo data** or Render redeploys the service.
+  Click **Reset demo data** before you present so the demo starts clean.
 - Anyone with the link can use the role picker, because sign-in is simulated. Don't enter
   real customer data.
 
@@ -62,7 +62,9 @@ prebuilt binary. Switch to Node 20 or 22 LTS and run `npm install` again.
 ## 2. Demo walkthrough (about 5 minutes)
 
 Sign-in is a role picker. Use **Switch** in the top bar to change role. The **Outbox** link
-shows every email the system has "sent".
+shows every email the system has "sent". To start a demo clean, click **Reset demo data** (on the
+sign-in card or in the footer). It clears every estimate, quote, job and email, keeps the staff,
+crews and price book, and signs everyone out.
 
 1. **Estimator: Sam Rossi** → *New estimate*. Enter a customer and site. Add a **Fence**
    (6 ft privacy, run 1 = 40 ft with a 4 ft gate, run 2 = 24 ft 6 in, 2 end posts, 1 corner post).
@@ -180,6 +182,7 @@ rules can be unit tested with plain numbers.
 | **Price book** (FR-41, FR-42) | Seeded demo data, shown read-only at /pricebook. Prices are realistic placeholders. | Maintaining the price book is not part of the core scenario. NFR-15 is shown by a test that adds a style as data only. |
 | **Deposit payment** | Recorded manually by the office manager (FR-24). | Online payment (FR-17) is a *Should*; manual recording is the *Must* so the core scenario does not depend on a payment processor. |
 | **Locate and permit** | Staff type in results from Ontario Dig Authority and the municipality. | No integration exists (constraint C-02). |
+| **Reset demo data** | `POST /demo/reset` drops and re-seeds the database in one transaction and signs everyone out. | A demo-only tool so each presentation starts clean. A live system would remove it or limit it to an administrator. |
 | **Clock in tests** | Tests use a fixed date (Mon 2026-12-07) so date rules are repeatable. The app uses the real date. | |
 
 ### Not built (later versions)
@@ -193,12 +196,12 @@ are *Should* or *Could* items in the requirements, or they are outside the core 
 
 ## 5. Tests
 
-`npm test` runs 28 tests in three files. The IDs match the Prototype Evaluation document.
+`npm test` runs 29 tests in three files. The IDs match the Prototype Evaluation document.
 
 - `test/estimating.test.js`: T-01 to T-10 cover takeoff geometry, waste and rounding, pricing,
   permit flag, order lists, validation, NFR-15 and NFR-01 timing.
 - `test/readiness.test.js`: T-11 to T-23 cover quote acceptance rules, checklist creation, the
   readiness gate, locate lead time and validity, crew double-booking, working days, close-out
   and role permissions.
-- `test/scenario.test.js`: S-01 to S-13 run the whole core scenario over HTTP against a real
-  SQLite database, plus the decline and revision paths.
+- `test/scenario.test.js`: S-01 to S-14 run the whole core scenario over HTTP against a real
+  SQLite database, plus the decline and revision paths and the demo reset.

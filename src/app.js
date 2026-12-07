@@ -4,7 +4,7 @@
 const path = require('path');
 const express = require('express');
 
-const { openDatabase } = require('./persistence/database');
+const { openDatabase, resetDemoData } = require('./persistence/database');
 const repos = require('./persistence/repositories');
 const { FakeEmailGateway } = require('./adapters/FakeEmailGateway');
 const { WorkingCalendar } = require('./domain/WorkingCalendar');
@@ -129,7 +129,7 @@ function createApp({ dbFile, reset = false, clock = systemClock } = {}) {
     }
   };
 
-  const ctx = { services, requires, clock, baseUrl: (req) => `${req.protocol}://${req.get('host')}` };
+  const ctx = { services, requires, clock, resetDemo: () => resetDemoData(db), baseUrl: (req) => `${req.protocol}://${req.get('host')}` };
   require('./boundary/SignInScreen')(app, ctx);
   require('./boundary/EstimateScreen')(app, ctx);
   require('./boundary/QuotePage')(app, ctx);
