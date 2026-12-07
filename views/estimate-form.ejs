@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<%
+  const src = input || estimate;
+  const initial = src ? { customer: src.customer, siteAddress: src.siteAddress, notes: src.notes, elements: src.elements } : null;
+  const safe = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+%>
+<h1><%= title %></h1>
+<% if (error) { %><div class="notice err"><%= error %></div><% } %>
+<form method="post" action="<%= estimate ? '/estimates/' + estimate.id : '/estimates' %>" id="estimate-form" class="stack-form">
+  <section class="card">
+    <h2>Customer and site</h2>
+    <label>Customer name<input name="customerName" required value="<%= src ? src.customer.name : '' %>"></label>
+    <div class="two">
+      <label>Email<input name="customerEmail" type="email" required value="<%= src ? src.customer.email : '' %>"></label>
+      <label>Phone<input name="customerPhone" type="tel" value="<%= src ? (src.customer.phone || '') : '' %>"></label>
+    </div>
+    <label>Site address<input name="siteAddress" required value="<%= src ? src.siteAddress : '' %>"></label>
+    <label>Notes for the crew <span class="muted">(optional)</span><textarea name="notes" rows="2"><%= src ? (src.notes || '') : '' %></textarea></label>
+  </section>
+
+  <section class="card">
+    <h2>Layout</h2>
+    <p class="muted small">Add each fence (one or more runs) or deck. Gate widths go on the run they sit in, separated by commas.</p>
+    <div id="elements"></div>
+    <div class="add-row">
+      <button type="button" class="btn ghost" data-add="Fence">+ Fence</button>
+      <button type="button" class="btn ghost" data-add="Deck">+ Deck</button>
+    </div>
+  </section>
+
+  <input type="hidden" name="elementsJson" id="elementsJson">
+  <div class="actions">
+    <button class="btn">Save and calculate takeoff</button>
+    <a href="<%= estimate ? '/estimates/' + estimate.id : '/estimates' %>" class="btn ghost">Cancel</a>
+  </div>
+</form>
+<script>
+  window.STYLES = <%- safe(styles) %>;
+  window.INITIAL = <%- safe(initial) %>;
+</script>
+<script src="/estimate-form.js"></script>
+<%- include('partials/foot') %>

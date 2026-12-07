@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Outbox</h1></div>
+<p class="muted small">Simulated email (FakeEmailGateway). Nothing leaves this computer; every message the system would send appears here, newest first. Links inside open the real customer pages.</p>
+<% if (!messages.length) { %><section class="card empty">No emails yet.</section><% } %>
+<% messages.forEach(m => { %>
+  <section class="card mail">
+    <div class="mail-head"><strong><%= m.subject %></strong><span class="muted small"><%= m.sentAt.slice(0, 16).replace('T', ' ') %></span></div>
+    <div class="muted small">To: <%= m.to %></div>
+    <pre><%- m.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>') %></pre>
+  </section>
+<% }) %>
+<%- include('partials/foot') %>

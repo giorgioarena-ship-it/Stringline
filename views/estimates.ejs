@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <h1>Estimates</h1>
+  <% if (can('estimate.edit')) { %><a class="btn" href="/estimates/new">+ New estimate</a><% } %>
+</div>
+<% if (!estimates.length) { %>
+  <section class="card empty">No estimates yet. Start one from the site visit with <strong>New estimate</strong>.</section>
+<% } else { %>
+<div class="list">
+  <% estimates.forEach(e => { %>
+    <a class="row card" href="/estimates/<%= e.id %>">
+      <div>
+        <strong>E-<%= String(e.id).padStart(4, '0') %> · <%= e.customerName %></strong>
+        <div class="muted"><%= e.siteAddress %></div>
+      </div>
+      <span class="pill <%= (e.quoteStatus || e.status).toLowerCase() %>"><%= e.quoteStatus ? 'Quote ' + e.quoteStatus.toLowerCase() : e.status %></span>
+    </a>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

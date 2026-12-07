@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1>Order lists · <%= job.jobNo %></h1>
+    <div class="muted"><%= job.customer.name %> · <%= job.siteAddress %></div>
+  </div>
+  <button class="btn ghost" onclick="window.print()">Print</button>
+</div>
+<p class="muted small">One list per supplier, built from the accepted quote's takeoff. Quantities already include waste and are rounded up.</p>
+<% job.orders.forEach(o => { const s = suppliers.get(o.supplierId); %>
+<section class="card">
+  <h2><%= o.supplierName %></h2>
+  <div class="muted small"><%= s ? s.email : '' %> · deliver to <%= job.siteAddress %><%= job.installDate ? ' before ' + job.installDate : '' %></div>
+  <table class="data">
+    <thead><tr><th>Material</th><th class="num">Qty</th><th>Unit</th></tr></thead>
+    <tbody><% o.lines.forEach(l => { %><tr><td><%= l.materialName %></td><td class="num"><strong><%= l.quantity %></strong></td><td><%= l.unit %></td></tr><% }) %></tbody>
+  </table>
+</section>
+<% }) %>
+<p><a href="/jobs/<%= job.id %>">← Back to <%= job.jobNo %></a></p>
+<%- include('partials/foot') %>

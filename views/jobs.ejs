@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Jobs</h1></div>
+<% if (!jobs.length) { %>
+  <section class="card empty">No jobs yet. A job is created automatically when a customer accepts a quote.</section>
+<% } else { %>
+<div class="list">
+  <% jobs.forEach(j => { const missing = j.checklist.missing(); %>
+    <a class="row card" href="/jobs/<%= j.id %>">
+      <div>
+        <strong><%= j.jobNo %> · <%= j.customer.name %></strong>
+        <div class="muted"><%= j.siteAddress %></div>
+        <div class="small">
+          <% if (j.status === 'Scheduled') { %><%= j.crewName %> on <%= j.installDate %>
+          <% } else if (j.status === 'Completed') { %>Closed out
+          <% } else if (missing.length) { %>Blocking: <%= missing.join(', ') %><% } %>
+        </div>
+      </div>
+      <span class="pill <%= j.status.toLowerCase() %>"><%= statusLabel(j.status) %></span>
+    </a>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

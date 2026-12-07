@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>My jobs<%= crew ? ' · ' + crew.name : '' %></h1></div>
+<% if (!crew) { %>
+  <section class="card empty">You are not the lead hand of a crew.</section>
+<% } else if (!jobs.length) { %>
+  <section class="card empty">No jobs assigned to <%= crew.name %> yet.</section>
+<% } else { %>
+<div class="list">
+  <% jobs.forEach(j => { %>
+    <a class="row card" href="/jobs/<%= j.id %>/package">
+      <div><strong><%= j.installDate %> · <%= j.jobNo %></strong><div class="muted"><%= j.customer.name %> · <%= j.siteAddress %></div></div>
+      <span class="pill <%= j.status.toLowerCase() %>"><%= statusLabel(j.status) %></span>
+    </a>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

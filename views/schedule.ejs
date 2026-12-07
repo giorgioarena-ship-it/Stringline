@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Crew schedule</h1></div>
+<p class="muted small">Upcoming installs. A crew can have only one job per day. Crews work Monday to Saturday.</p>
+<div class="grid">
+<% board.forEach(b => { %>
+  <section class="card">
+    <h2><%= b.crew.name %></h2>
+    <div class="muted small">Lead hand: <%= b.crew.leadHand.name %></div>
+    <% if (!b.jobs.length) { %><p class="muted">No upcoming installs.</p><% } %>
+    <ul class="history">
+      <% b.jobs.forEach(j => { %><li><strong><%= j.installDate %></strong> · <a href="/jobs/<%= j.id %>"><%= j.jobNo %></a> <%= j.customer.name %><br><span class="muted small"><%= j.siteAddress %></span></li><% }) %>
+    </ul>
+  </section>
+<% }) %>
+</div>
+<%- include('partials/foot') %>

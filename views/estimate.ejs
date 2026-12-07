@@ -1,0 +1,110 @@
+<%- include('partials/head') %>
+<%
+  const versions = estimate.quote ? estimate.quote.versions : [];
+  const latest = versions[0];
+  const accepted = versions.some(v => v.status === 'Accepted');
+  const unsent = !latest || estimate.updatedAt > latest.sentAt;
+%>
+<div class="page-head">
+  <div>
+    <h1><%= estimate.estimateNo %> · <%= estimate.customer.name %></h1>
+    <div class="muted"><%= estimate.siteAddress %> · <%= estimate.customer.email %><%= estimate.customer.phone ? ' · ' + estimate.customer.phone : '' %></div>
+  </div>
+  <span class="pill <%= (latest ? latest.status : estimate.status).toLowerCase() %>"><%= latest ? 'Quote ' + latest.status.toLowerCase() : estimate.status %></span>
+</div>
+
+<% if (sent) { %>
+  <div class="notice ok">Quote <%= estimate.quote.quoteNo %> version <%= sent %> sent to <%= estimate.customer.email %>. The customer's email is in the <a href="/outbox">Outbox</a>.</div>
+<% } %>
+
+<div class="grid">
+  <section class="card">
+    <h2>Layout</h2>
+    <% estimate.elements.forEach(el => { const d = describe(el); %>
+      <div class="layout-item"><strong><%= d.title %></strong><div class="muted"><%= d.detail %></div></div>
+    <% }) %>
+    <% if (permit.permitRequired) { %>
+      <div class="notice warn small">Permit check will be flagged: <%= permit.reason %>. The municipality decides.</div>
+    <% } %>
+    <% if (estimate.notes) { %><p class="small"><strong>Notes:</strong> <%= estimate.notes %></p><% } %>
+  </section>
+
+  <section class="card">
+    <h2>Price</h2>
+    <table class="kv">
+      <tr><td>Material</td><td><%= money(price.material) %></td></tr>
+      <tr><td>Labour</td><td><%= money(price.labour) %></td></tr>
+      <tr><td>Markup</td><td><%= money(price.markup) %></td></tr>
+      <tr class="sep"><td>Subtotal</td><td><%= money(price.subtotal) %></td></tr>
+      <tr><td>HST <%= Math.round(price.hstRate * 100) %>%</td><td><%= money(price.hst) %></td></tr>
+      <tr class="total"><td>Total</td><td><%= money(price.total) %></td></tr>
+      <tr><td>Deposit <%= Math.round(price.depositRate * 100) %>%</td><td><%= money(price.deposit) %></td></tr>
+    </table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Material takeoff</h2>
+  <p class="muted small">Calculated from the layout with each style's construction rules, plus waste, rounded up to whole units.</p>
+  <table class="data stack">
+    <thead><tr><th>Material</th><th class="num">From rules</th><th class="num">Waste</th><th class="num">Order qty</th><th class="num">Unit cost</th><th class="num">Line</th><th>Supplier</th></tr></thead>
+    <tbody>
+    <% takeoff.forEach(l => { %>
+      <tr>
+        <td data-label="Material"><%= l.materialName %></td>
+        <td data-label="From rules" class="num"><%= l.rawQty %></td>
+        <td data-label="Waste" class="num"><%= l.wasteFactor === null ? 'mixed' : Math.round(l.wasteFactor * 100) + '%' %></td>
+        <td data-label="Order qty" class="num"><strong><%= l.purchaseQty %></strong> <%= l.unit %></td>
+        <td data-label="Unit cost" class="num"><%= money(l.unitCost) %></td>
+        <td data-label="Line" class="num"><%= money(l.lineCost) %></td>
+        <td data-label="Supplier"><%= l.supplierName %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <details class="small"><summary>How the measures were counted</summary>
+    <ul>
+    <% measured.forEach(m => { %>
+      <li><strong><%= m.style.name %>:</strong>
+        <% if (m.style.kind === 'Fence') { %><%= m.measures.PerPost %> posts (<%= m.measures.terminalPosts %> end/corner/gate + <%= m.measures.linePosts %> line, max <%= m.style.maxPostSpacingFt %> ft apart), <%= m.measures.PerSection %> sections, <%= m.measures.PerLinearFoot %> ft of fence, <%= m.measures.PerGate %> gates
+        <% } else { %><%= m.measures.PerSqFt %> sq ft, <%= m.measures.PerPost %> footing posts, <%= m.measures.PerLinearFoot %> ft of railing, <%= m.measures.PerStairSet %> stair sets<% } %>
+      </li>
+    <% }) %>
+    </ul>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Quote</h2>
+  <% if (versions.length) { %>
+    <table class="data stack">
+      <thead><tr><th>Version</th><th>Status</th><th>Sent</th><th>Expires</th><th>Customer link</th></tr></thead>
+      <tbody>
+      <% versions.forEach(v => { %>
+        <tr>
+          <td data-label="Version">v<%= v.versionNo %></td>
+          <td data-label="Status"><span class="pill <%= v.status.toLowerCase() %>"><%= v.status %></span><%= v.acceptedName ? ' by ' + v.acceptedName : '' %></td>
+          <td data-label="Sent"><%= v.sentAt.slice(0, 10) %></td>
+          <td data-label="Expires"><%= v.expiresOn %></td>
+          <td data-label="Customer link"><a href="/q/<%= v.token %>" target="_blank">Open as customer ↗</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <p class="muted">Not sent yet.</p>
+  <% } %>
+  <% if (can('estimate.edit') && !accepted) { %>
+    <div class="actions">
+      <a class="btn ghost" href="/estimates/<%= estimate.id %>/edit">Edit layout</a>
+      <% if (unsent) { %>
+      <form method="post" action="/estimates/<%= estimate.id %>/send" class="inline">
+        <button class="btn"><%= latest ? 'Send revised quote' : 'Send quote to customer' %></button>
+      </form>
+      <% } %>
+    </div>
+    <% if (latest && unsent) { %><p class="muted small">Sending a revision supersedes the earlier version; its link can no longer be accepted.</p><% } %>
+  <% } %>
+  <% if (accepted) { %><p class="muted small">Accepted quotes are read-only. The job is with the office manager.</p><% } %>
+</section>
+<%- include('partials/foot') %>

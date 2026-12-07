@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Stringline</title>
+  <script>
+    // Set the saved theme before the page paints so dark mode doesn't flash white.
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body>
+<header class="site-header topbar">
+  <div class="nav-wrap">
+    <a class="logo" href="/"><span class="logo-mark"></span>Stringline</a>
+    <% if (user) { %>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        <% if (can('estimate.view')) { %><li><a href="/estimates" class="<%= path.startsWith('/estimates') ? 'active' : '' %>">Estimates</a></li><% } %>
+        <% if (can('job.view')) { %><li><a href="/jobs" class="<%= path.startsWith('/jobs') ? 'active' : '' %>">Jobs</a></li><li><a href="/schedule" class="<%= path === '/schedule' ? 'active' : '' %>">Schedule</a></li><% } %>
+        <% if (can('job.package')) { %><li><a href="/my-jobs" class="<%= path === '/my-jobs' ? 'active' : '' %>">My jobs</a></li><% } %>
+        <% if (can('pricebook.view')) { %><li><a href="/pricebook" class="<%= path === '/pricebook' ? 'active' : '' %>">Price book</a></li><% } %>
+        <li><a href="/outbox" class="<%= path === '/outbox' ? 'active' : '' %>">Outbox</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <form method="post" action="/signout" class="who">
+        <span class="who-name"><%= user.name %> <span class="tag"><%= user.role.replace('OfficeManager', 'Office manager').replace('LeadHand', 'Lead hand') %></span></span>
+        <button class="btn btn-outline btn-small">Switch</button>
+      </form>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <% } else { %>
+    <nav class="main-nav" aria-label="Main">
+      <ul><li><a href="/outbox" class="<%= path === '/outbox' ? 'active' : '' %>">Outbox</a></li></ul>
+    </nav>
+    <div class="header-tools">
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <% } %>
+  </div>
+</header>
+<main class="container page">
+<% if (flash) { %><div class="notice ok"><%= flash %></div><% } %>

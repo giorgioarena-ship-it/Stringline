@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quote <%= v.quoteNo %> · <%= settings.companyName %></title>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js" defer></script>
+</head>
+<body class="customer">
+<header class="site-header topbar customer-bar">
+  <div class="nav-wrap">
+    <span class="logo"><span class="logo-mark"></span><%= settings.companyName %></span>
+    <div class="header-tools">
+      <span class="tag">Quote <%= v.quoteNo %> · version <%= v.versionNo %></span>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+  </div>
+</header>
+<main class="container page narrow-main">
+  <% if (accepted) { %>
+    <section class="card success">
+      <h1>Thank you, <%= accepted.acceptance.name %>.</h1>
+      <p>Your acceptance was recorded on <%= accepted.acceptance.at.slice(0, 16).replace('T', ' ') %>.</p>
+      <p><strong>Deposit to book your install: <%= money(accepted.deposit) %></strong><br>Send by e-transfer to <%= settings.officeManagerEmail %> or by cheque. We will confirm your install date once utility locates<%= accepted.job.permitRequired ? ' and the permit check' : '' %> are cleared.</p>
+    </section>
+  <% } %>
+  <% if (error) { %><div class="notice err"><%= error %></div><% } %>
+
+  <section class="card">
+    <span class="eyebrow">Your quote</span>
+    <h1><%= v.customer.name %></h1>
+    <p class="muted"><%= v.siteAddress %></p>
+    <h2>Scope of work</h2>
+    <% v.elements().forEach(el => { const d = describe(el); %>
+      <div class="layout-item"><strong><%= d.title %></strong><div class="muted"><%= d.detail %></div></div>
+    <% }) %>
+    <p class="small muted">Includes all materials, delivery, installation and site clean-up. Utility locates are requested by us before any digging.</p>
+
+    <table class="kv">
+      <tr><td>Subtotal</td><td><%= money(v.price.subtotal) %></td></tr>
+      <tr><td>HST <%= Math.round(v.price.hstRate * 100) %>%</td><td><%= money(v.price.hst) %></td></tr>
+      <tr class="total"><td>Total</td><td><%= money(v.price.total) %></td></tr>
+      <tr><td>Deposit to book (<%= Math.round(v.price.depositRate * 100) %>%)</td><td><%= money(v.price.deposit) %></td></tr>
+    </table>
+    <p class="small">Valid until <strong><%= v.expiresOn %></strong>.</p>
+  </section>
+
+  <% if (v.status === 'Sent' && v.isCurrent()) { %>
+  <section class="card">
+    <h2>Accept this quote</h2>
+    <form method="post" action="/q/<%= v.token %>/accept" class="stack-form">
+      <label>Type your full name to accept<input name="typedName" required minlength="2" autocomplete="name"></label>
+      <button class="btn">Accept quote</button>
+    </form>
+    <form method="post" action="/q/<%= v.token %>/decline" class="inline" onsubmit="return confirm('Decline this quote?')">
+      <button class="link danger">Decline this quote</button>
+    </form>
+  </section>
+  <% } else if (!accepted) { %>
+    <section class="card">
+      <p><span class="pill <%= v.isCurrent() ? v.status.toLowerCase() : 'superseded' %>"><%= v.isCurrent() ? v.status : 'Superseded' %></span>
+      <% if (v.status === 'Accepted') { %> Accepted by <%= v.acceptedName %> on <%= v.acceptedAt.slice(0, 10) %>.
+      <% } else if (!v.isCurrent()) { %> A newer version of this quote was sent to you. Please use the latest link.
+      <% } else if (v.status === 'Expired') { %> This quote has expired. Contact us for an updated quote.
+      <% } else if (v.status === 'Declined') { %> You declined this quote. Contact us if you change your mind.<% } %>
+      </p>
+    </section>
+  <% } %>
+</main>
+<footer class="site-footer foot">
+  <div class="footer-bottom">Questions about this quote? Email <a href="mailto:<%= settings.officeManagerEmail %>"><%= settings.officeManagerEmail %></a></div>
+</footer>
+</body>
+</html>

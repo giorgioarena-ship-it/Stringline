@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1><%= job.jobNo %> · <%= job.installDate %></h1>
+    <div class="muted"><%= job.crewName %></div>
+  </div>
+  <span class="pill <%= job.status.toLowerCase() %>"><%= statusLabel(job.status) %></span>
+</div>
+<% if (error) { %><div class="notice err"><%= error %></div><% } %>
+
+<section class="card">
+  <h2>Site</h2>
+  <p><strong><%= job.siteAddress %></strong><br><%= job.customer.name %><%= job.customer.phone ? ' · ' + job.customer.phone : '' %></p>
+  <% if (job.notes) { %><div class="notice warn small"><strong>Notes:</strong> <%= job.notes %></div><% } %>
+  <h3>Layout</h3>
+  <% job.elements.forEach(el => { const d = describe(el); %>
+    <div class="layout-item"><strong><%= d.title %></strong><div class="muted"><%= d.detail %></div>
+      <% if (el.kind === 'Fence') { %><ul class="small"><% el.runs.forEach((r, i) => { %><li>Run <%= i + 1 %>: <%= r.lengthFt %> ft <%= r.lengthIn || 0 %> in<%= r.gates.length ? ', gates ' + r.gates.join(' ft, ') + ' ft' : '' %></li><% }) %></ul><% } %>
+    </div>
+  <% }) %>
+  <h3>Readiness</h3>
+  <ul class="small"><% job.checklist.items.forEach(i => { %><li><%= i.isComplete(job.installDate) ? '✓' : '✗' %> <%= i.label %><%= i.kind === 'Locate' && i.validUntil ? ' (ticket ' + i.requestNo + ', valid until ' + i.validUntil + ')' : '' %><%= i.kind === 'Permit' && i.permitNo ? ' (permit ' + i.permitNo + ')' : '' %></li><% }) %></ul>
+</section>
+
+<section class="card">
+  <h2><%= job.status === 'Completed' ? 'Material usage (recorded)' : 'Materials and close-out' %></h2>
+  <% if (job.status === 'Completed') { %>
+    <table class="data stack">
+      <thead><tr><th>Material</th><th class="num">Ordered</th><th class="num">Short</th><th class="num">Left over</th><th class="num">Used</th></tr></thead>
+      <tbody><% job.usage.forEach(u => { %><tr><td data-label="Material"><%= u.materialName %></td><td data-label="Ordered" class="num"><%= u.takeoffQty %></td><td data-label="Short" class="num"><%= u.shortQty %></td><td data-label="Left over" class="num"><%= u.leftoverQty %></td><td data-label="Used" class="num"><%= u.usedQty %> <%= u.unit %></td></tr><% }) %></tbody>
+    </table>
+    <p class="muted small">Recorded by <%= job.usage[0].recordedBy %> on <%= job.usage[0].recordedAt.slice(0, 16).replace('T', ' ') %>. This data feeds future waste-factor suggestions.</p>
+  <% } else { %>
+    <p class="muted small">At close-out, enter how many of each item you were short (had to buy more) or have left over. Leave 0 if it was exact.</p>
+    <form method="post" action="/jobs/<%= job.id %>/closeout" class="closeout">
+      <% job.takeoff.forEach(l => { %>
+        <div class="closeout-row">
+          <div class="grow"><strong><%= l.materialName %></strong><div class="muted small">Ordered <%= l.purchaseQty %> <%= l.unit %></div></div>
+          <label>Short<input name="usage[m<%= l.materialId %>][short]" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+          <label>Left over<input name="usage[m<%= l.materialId %>][leftover]" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+        </div>
+      <% }) %>
+      <button class="btn">Record close-out</button>
+    </form>
+  <% } %>
+</section>
+<p><a href="/my-jobs">← My jobs</a></p>
+<%- include('partials/foot') %>

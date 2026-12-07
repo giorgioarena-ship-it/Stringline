@@ -1,0 +1,60 @@
+<%- include('partials/head') %>
+<section class="hero full-bleed">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Fence &amp; deck estimating</span>
+      <h1>Measure once. Quote fast. Dig only when it's safe.</h1>
+      <p class="lead">Stringline turns on-site measurements into a priced quote and a supplier order list, then holds every job until the deposit, utility locates and permit are cleared.</p>
+      <div class="hero-steps">
+        <span class="tag">1 · Estimate</span>
+        <span class="tag">2 · Quote</span>
+        <span class="tag">3 · Ready to dig</span>
+        <span class="tag">4 · Install</span>
+      </div>
+    </div>
+
+    <div class="card signin-card">
+      <h2>Sign in</h2>
+      <p class="muted small">Demo sign-in: pick a staff member to work in their role. Each role only sees the tools it is allowed to use.</p>
+      <form method="post" action="/signin" class="role-list">
+        <input type="hidden" name="next" value="<%= next %>">
+        <% staff.forEach(s => { %>
+          <button name="staffId" value="<%= s.id %>" class="role">
+            <span class="role-avatar"><%= s.name.split(' ').map(p => p[0]).join('').slice(0, 2) %></span>
+            <span class="role-text"><strong><%= s.name %></strong>
+            <span><%= s.role.replace('OfficeManager', 'Office manager').replace('LeadHand', 'Lead hand') %></span></span>
+          </button>
+        <% }) %>
+      </form>
+      <p class="muted small">Customers never sign in: they open the quote from the emailed link (see <a href="/outbox">Outbox</a>).</p>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <span class="eyebrow">What it does</span>
+  <h2>One job, start to finish</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17V7m4 10V7m4 10V7m4 10V7m4 10V7M3 7h18"/></svg></div>
+      <h3>Takeoff from measurements</h3>
+      <p>Enter fence runs, gates and decks on site. Posts, rails, boards, concrete and hardware are calculated with waste and rounded to whole units.</p>
+    </div>
+    <div class="card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div>
+      <h3>Quotes customers can accept</h3>
+      <p>Material, labour, markup and 13% HST in one quote, sent by a private link. The customer accepts by typing their name, with no account needed.</p>
+    </div>
+    <div class="card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+      <h3>No digging until it's cleared</h3>
+      <p>Deposit, utility locates and permit are tracked on a checklist. An install date is refused until every item is complete for that date.</p>
+    </div>
+    <div class="card">
+      <div class="icon-badge"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <h3>Crew-ready job packages</h3>
+      <p>Lead hands get the layout, materials and site notes on their phone, then record what was short or left over at close-out.</p>
+    </div>
+  </div>
+</section>
+<%- include('partials/foot') %>

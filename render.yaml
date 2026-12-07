@@ -1,0 +1,14 @@
+# Render blueprint: deploys Stringline as a free public web service from this GitHub repo.
+# The SQLite database lives on the service's temporary disk, so it resets to the seeded
+# demo data whenever the service restarts or redeploys (fine for a prototype demo).
+services:
+  - type: web
+    name: stringline
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /outbox
+    envVars:
+      - key: NODE_VERSION
+        value: 22

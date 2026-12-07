@@ -1,0 +1,133 @@
+<%- include('partials/head') %>
+<%
+  const locate = job.checklist.item('Locate');
+  const deposit = job.checklist.item('Deposit');
+  const permit = job.checklist.item('Permit');
+  const acceptance = job.checklist.item('Acceptance');
+  const editable = can('job.readiness') && job.status !== 'Completed';
+  const tried = typeof locals.tried !== 'undefined' ? locals.tried : {};
+%>
+<div class="page-head">
+  <div>
+    <h1><%= job.jobNo %> · <%= job.customer.name %></h1>
+    <div class="muted"><%= job.siteAddress %> · from <%= job.quoteNo %> · total <%= money(job.price.total) %></div>
+  </div>
+  <span class="pill <%= job.status.toLowerCase() %>"><%= statusLabel(job.status) %></span>
+</div>
+<% if (error) { %><div class="notice err"><strong>Refused.</strong> <%= error %></div><% } %>
+
+<section class="card">
+  <h2>Readiness checklist</h2>
+  <p class="muted small">An install date can only be confirmed when every item is complete for that date.</p>
+
+  <div class="check-item <%= acceptance.isComplete() ? 'done' : '' %>">
+    <div class="tick"></div>
+    <div class="grow"><strong>Acceptance recorded</strong>
+      <div class="muted small">Accepted by <%= acceptance.acceptedName %> on <%= acceptance.acceptedAt.slice(0, 16).replace('T', ' ') %></div>
+    </div>
+  </div>
+
+  <div class="check-item <%= deposit.isComplete() ? 'done' : '' %>">
+    <div class="tick"></div>
+    <div class="grow"><strong>Deposit received</strong>
+      <div class="muted small">Due <%= money(deposit.amountDue) %><% if (deposit.isComplete()) { %> · received <%= money(deposit.receivedAmount) %> on <%= deposit.receivedOn %> (<%= deposit.method.toLowerCase() %>)<% } %></div>
+      <% if (editable && !deposit.isComplete()) { %>
+      <form method="post" action="/jobs/<%= job.id %>/deposit" class="inline-form">
+        <label>Amount<input name="amount" type="number" step="0.01" min="0" value="<%= deposit.amountDue.toFixed(2) %>" required></label>
+        <label>Received on<input name="receivedOn" type="date" value="<%= today %>" required></label>
+        <button class="btn small">Record deposit</button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="check-item <%= locate.isComplete() ? 'done' : '' %>">
+    <div class="tick"></div>
+    <div class="grow"><strong>Locate cleared</strong>
+      <div class="muted small">
+        <% if (!locate.requestDate) { %>Not requested yet. Request it through Ontario Dig Authority by phone, then record the ticket here.
+        <% } else { %>Ticket <%= locate.requestNo %> requested <%= locate.requestDate %> · earliest dig date <%= locate.earliestStart() %> (5 business days)
+          <% if (locate.clearedDate) { %><br>Cleared <%= locate.clearedDate %> · valid until <strong><%= locate.validUntil %></strong><% } %>
+        <% } %>
+      </div>
+      <% if (editable && !locate.requestDate) { %>
+      <form method="post" action="/jobs/<%= job.id %>/locate-request" class="inline-form">
+        <label>Request no.<input name="requestNo" required></label>
+        <label>Request date<input name="requestDate" type="date" value="<%= today %>" required></label>
+        <button class="btn small">Record request</button>
+      </form>
+      <% } else if (editable) { %>
+      <form method="post" action="/jobs/<%= job.id %>/locate-clearance" class="inline-form">
+        <label>Cleared on<input name="clearedDate" type="date" value="<%= locate.clearedDate || today %>" required></label>
+        <label>Valid until<input name="validUntil" type="date" value="<%= locate.validUntil || '' %>" required></label>
+        <button class="btn small"><%= locate.clearedDate ? 'Update clearance' : 'Record clearance' %></button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (permit) { %>
+  <div class="check-item <%= permit.isComplete() ? 'done' : '' %>">
+    <div class="tick"></div>
+    <div class="grow"><strong>Permit cleared</strong>
+      <div class="muted small">Flagged because: <%= permit.reason %>.
+        <% if (permit.result === 'Issued') { %><br>Permit <%= permit.permitNo %> issued.<% } %>
+        <% if (permit.result === 'NotRequired') { %><br>Not required: <%= permit.note %><% } %>
+      </div>
+      <% if (editable && !permit.isComplete()) { %>
+      <form method="post" action="/jobs/<%= job.id %>/permit" class="inline-form">
+        <label>Result<select name="result"><option value="Issued">Issued</option><option value="NotRequired">Not required</option></select></label>
+        <label>Permit no.<input name="permitNo"></label>
+        <label class="grow">Note (if not required)<input name="note"></label>
+        <button class="btn small">Record result</button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+  <% } else { %>
+  <p class="muted small">No permit check flagged for this layout.</p>
+  <% } %>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Install date</h2>
+    <% if (job.status === 'Scheduled') { %>
+      <p><strong><%= job.crewName %></strong> on <strong><%= job.installDate %></strong></p>
+    <% } else if (job.status === 'Completed') { %>
+      <p>Completed. Installed by <%= job.crewName %> on <%= job.installDate %>.</p>
+    <% } %>
+    <% if (can('job.schedule') && job.status !== 'Completed') { %>
+    <form method="post" action="/jobs/<%= job.id %>/schedule" class="stack-form">
+      <div class="two">
+        <label>Crew<select name="crewId" required>
+          <% crews.forEach(c => { const sel = (tried.crewId || job.crewId) === c.id; %><option value="<%= c.id %>" <%= sel ? 'selected' : '' %>><%= c.name %> (<%= c.leadHand.name %>)</option><% }) %>
+        </select></label>
+        <label>Install date<input name="installDate" type="date" min="<%= today %>" value="<%= tried.installDate || job.installDate || '' %>" required></label>
+      </div>
+      <button class="btn"><%= job.status === 'Scheduled' ? 'Change install date' : 'Confirm install date' %></button>
+      <% if (job.status === 'AwaitingClearances') { %><p class="muted small">You can try, but the system will refuse until the checklist is complete.</p><% } %>
+    </form>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2>Materials</h2>
+    <p><%= job.orders.length %> supplier order list<%= job.orders.length === 1 ? '' : 's' %> generated from the accepted takeoff.</p>
+    <ul class="small"><% job.orders.forEach(o => { %><li><%= o.supplierName %>: <%= o.lines.length %> line<%= o.lines.length === 1 ? '' : 's' %></li><% }) %></ul>
+    <% if (can('orders.view')) { %><a class="btn ghost" href="/jobs/<%= job.id %>/orders">Open order lists</a><% } %>
+    <% if (job.usage.length) { %>
+      <h3>Close-out usage</h3>
+      <ul class="small"><% job.usage.forEach(u => { %><li><%= u.materialName %>: ordered <%= u.takeoffQty %>, used <%= u.usedQty %><%= u.shortQty ? ' (short ' + u.shortQty + ')' : '' %><%= u.leftoverQty ? ' (left over ' + u.leftoverQty + ')' : '' %></li><% }) %></ul>
+    <% } %>
+  </section>
+</div>
+
+<section class="card">
+  <h2>History</h2>
+  <p class="muted small">Every readiness change is logged with user, date and time.</p>
+  <ul class="history">
+    <% history.forEach(h => { %><li><span class="muted"><%= h.at.slice(0, 16).replace('T', ' ') %> · <%= h.userName %></span><br><strong><%= h.action %></strong><%= h.detail ? ' — ' + h.detail : '' %></li><% }) %>
+  </ul>
+</section>
+<%- include('partials/foot') %>

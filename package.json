@@ -1,0 +1,20 @@
+{
+  "name": "stringline-prototype",
+  "version": "1.0.0",
+  "description": "Stringline - fence and deck estimating, quoting and job readiness",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "reset": "node src/server.js --reset",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}
