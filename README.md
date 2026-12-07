@@ -12,8 +12,7 @@ the core scenario from the activity diagram, start to finish:
 
 It is a responsive web application (C-01) built with Node.js, Express, EJS templates and SQLite.
 
-**Live demo:** https://stringline-ecwl.onrender.com (free hosting: the first visit after a quiet
-spell can take about a minute to load).
+**Live demo:** https://stringline-ecwl.onrender.com 
 
 ---
 
