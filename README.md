@@ -47,10 +47,7 @@ The repo includes `render.yaml`, so Render can deploy it straight from GitHub:
 3. Every push to the main branch redeploys the site automatically.
 
 Notes on the free plan:
-- The site sleeps after about 15 minutes with no visitors. The first visit after that takes
-  about a minute to wake it. **Open the link a minute before you present.**
 - Data you enter stays until you click **Reset demo data** or Render redeploys the service.
-  Click **Reset demo data** before you present so the demo starts clean.
 - Anyone with the link can use the role picker, because sign-in is simulated. Don't enter
   real customer data.
 
@@ -85,12 +82,6 @@ crews and price book, and signs everyone out.
    per supplier.
 7. **Lead hand: Luca Moretti** → *My jobs* → the job package. Enter a few short or left-over
    quantities, then click *Record close-out*. The job is **Completed**.
-
-Things worth showing:
-- Scheduling a second job for Crew A on the same day is refused (FR-35).
-- A Sunday is refused (BR-10).
-- A date after the locate's valid-until date is refused (FR-28).
-- As the estimator, opening `/jobs/1` returns *Not allowed* (NFR-05).
 
 ---
 
